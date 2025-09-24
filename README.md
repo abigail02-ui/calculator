@@ -1,118 +1,69 @@
-from tkinter import *
-import random
-root = Tk()
-root.geometry("300x300")
+import tkinter as tk
 
-root.title("Rock Paper Scissor Game")
-computer_value = {
-    "0": "Rock",
-    "1": "Paper",
-    "2": "Scissor"
-}
-def reset_game():
-    b1["state"] = "active"
-    b2["state"] = "active"
-    b3["state"] = "active"
-    l1.config(text="Player              ")
-    l3.config(text="Computer")
-    l4.config(text="")
+class Calculator:
+    def __init__(self, master):
+        self.master = master
+        master.title("Calculator")
 
-def button_disable():
-    b1["state"] = "disable"
-    b2["state"] = "disable"
-    b3["state"] = "disable"
-# If player selected rock
-def isrock():
-    c_v = computer_value[str(random.randint(0, 2))]
-    if c_v == "Rock":
-        match_result = "Match Draw"
-    elif c_v == "Scissor":
-        match_result = "Player Win"
-    else:
-        match_result = "Computer Win"
-    l4.config(text=match_result)
-    l1.config(text="Rock            ")
-    l3.config(text=c_v)
-    button_disable()
-# If player selected paper
-def ispaper():
-    c_v = computer_value[str(random.randint(0, 2))]
-    if c_v == "Paper":
-        match_result = "Match Draw"
-    elif c_v == "Scissor":
-        match_result = "Computer Win"
-    else:
-        match_result = "Player Win"
-    l4.config(text=match_result)
-    l1.config(text="Paper           ")
-    l3.config(text=c_v)
-    button_disable()
-# If player selected scissor
-def isscissor():
-    c_v = computer_value[str(random.randint(0, 2))]
-    if c_v == "Rock":
-        match_result = "Computer Win"
-    elif c_v == "Scissor":
-        match_result = "Match Draw"
-    else:
-        match_result = "Player Win"
-    l4.config(text=match_result)
-    l1.config(text="Scissor         ")
-    l3.config(text=c_v)
-    button_disable()
-# Add Labels, Frames and Button
-Label(root,
-      text="Rock Paper Scissor",
-      font="normal 20 bold",
-      fg="blue").pack(pady=20)
+        self.calculation = ""
 
-frame = Frame(root)
-frame.pack()
+        # Display entry field
+        self.entry = tk.Entry(master, width=30, borderwidth=5, font=('Arial', 16))
+        self.entry.grid(row=0, column=0, columnspan=4, padx=10, pady=10)
 
-l1 = Label(frame,
-           text="Player              ",
-           font=10)
+        # Define buttons
+        buttons = [
+            '7', '8', '9', '/',
+            '4', '5', '6', '*',
+            '1', '2', '3', '-',
+            '0', '.', '=', '+'
+        ]
 
-l2 = Label(frame,
-           text="VS             ",
-           font="normal 10 bold")
+        # Create and place buttons
+        row_val = 1
+        col_val = 0
+        for button in buttons:
+            if button == '=':
+                tk.Button(master, text=button, padx=20, pady=20, command=self.calculate).grid(row=row_val, column=col_val)
+            elif button == '/':
+                tk.Button(master, text='÷', padx=20, pady=20, command=lambda b=button: self.add_to_calculation(b)).grid(row=row_val, column=col_val)
+            elif button == '*':
+                tk.Button(master, text='×', padx=20, pady=20, command=lambda b=button: self.add_to_calculation(b)).grid(row=row_val, column=col_val)
+            else:
+                tk.Button(master, text=button, padx=20, pady=20, command=lambda b=button: self.add_to_calculation(b)).grid(row=row_val, column=col_val)
+            
+            col_val += 1
+            if col_val > 3:
+                col_val = 0
+                row_val += 1
 
-l3 = Label(frame, text="Computer", font=10)
+        # Clear button
+        tk.Button(master, text="Clear", padx=20, pady=20, command=self.clear_calculation).grid(row=row_val, column=0, columnspan=4)
 
-l1.pack(side=LEFT)
-l2.pack(side=LEFT)
-l3.pack()
+    def add_to_calculation(self, symbol):
+        self.calculation += str(symbol)
+        self.update_entry()
 
-l4 = Label(root,
-           text="",
-           font="normal 20 bold",
-           bg="white",
-           width=15,
-           borderwidth=2,
-           relief="solid")
-l4.pack(pady=20)
+    def calculate(self):
+        try:
+            # Replace '×' and '÷' with '*' and '/' for evaluation
+            display_calculation = self.calculation.replace('×', '*').replace('÷', '/')
+            self.calculation = str(eval(display_calculation))
+            self.update_entry()
+        except Exception as e:
+            self.calculation = "Error"
+            self.update_entry()
 
-frame1 = Frame(root)
-frame1.pack()
+    def clear_calculation(self):
+        self.calculation = ""
+        self.update_entry()
 
-b1 = Button(frame1, text="Rock",
-            font=10, width=7,
-            command=isrock)
+    def update_entry(self):
+        self.entry.delete(0, tk.END)
+        self.entry.insert(0, self.calculation)
 
-b2 = Button(frame1, text="Paper ",
-            font=10, width=7,
-            command=ispaper)
-
-b3 = Button(frame1, text="Scissor",
-            font=10, width=7,
-            command=isscissor)
-
-b1.pack(side=LEFT, padx=10)
-b2.pack(side=LEFT, padx=10)
-b3.pack(padx=10)
-
-Button(root, text="Reset Game",
-       font=10, fg="red",
-       bg="black", command=reset_game).pack(pady=20)
-
-root.mainloop()
+# Main part of the application
+if __name__ == "__main__":
+    root = tk.Tk()
+    my_calculator = Calculator(root)
+    root.mainloop()
